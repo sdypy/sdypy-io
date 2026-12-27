@@ -319,6 +319,16 @@ class TestSfmov:
         assert data.dtype == np.float32
         assert np.allclose(data, expected, atol=1e-6)
 
+    def test_sfmov_data_marker_in_header_value(self, tmp_path):
+        path = tmp_path / "rec.sfmov"
+        pixels = np.array([[[1.25, 2.5]]], dtype=np.float32)
+        path.write_bytes(
+            b"HdSize auto\r\nKeyWrd IMG\r\nxPixls 2\r\nyPixls 1\r\n"
+            b"Include DATA.inc\r\nDaType Flt32\r\nNumDPs 1\r\n"
+            b"saf_padding \r\nDATA\r\n" + pixels.tobytes()
+        )
+        np.testing.assert_array_equal(io.sfmov.get_data(path), pixels)
+
     def test_sfmov_nonexistent_file_raises(self, tmp_path):
         """Reading a nonexistent file raises an exception."""
         missing = str(tmp_path / "nonexistent.sfmov")
